@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกข้อมูลส่วนตัว</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===== Theme Variables ===== */
+        :root {
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-sub: #666666;
+            --primary: #0f4c81;
+            --primary-dark: #0d3d6b;
+            --primary-light: rgba(15, 76, 129, 0.1);
+            --border: #dde1e6;
+            --input-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #e0e0e0;
+            --text-sub: #aaaaaa;
+            --primary: #4dabf7;
+            --primary-dark: #339af0;
+            --primary-light: rgba(77, 171, 247, 0.12);
+            --border: #333333;
+            --input-bg: #2a2a2a;
+        }
+
+        [data-theme="warm"] {
+            --bg: #fdf6ec;
+            --card-bg: #ffffff;
+            --text: #4a3728;
+            --text-sub: #8a7262;
+            --primary: #d4782f;
+            --primary-dark: #b8621f;
+            --primary-light: rgba(212, 120, 47, 0.1);
+            --border: #e8ddd0;
+            --input-bg: #fffdf9;
+        }
+
+        [data-theme="ocean"] {
+            --bg: #e8f4f8;
+            --card-bg: #ffffff;
+            --text: #1a3c4d;
+            --text-sub: #5a7a8a;
+            --primary: #0891b2;
+            --primary-dark: #0e7490;
+            --primary-light: rgba(8, 145, 178, 0.1);
+            --border: #bde0eb;
+            --input-bg: #f0faff;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 28px 20px;
+            transition: background 0.3s;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header p { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+
+        /* Container */
+        .container {
+            max-width: 550px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            transition: color 0.3s;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: 'Sarabun', sans-serif;
+            background: var(--input-bg);
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .form-group input.input-error {
+            border-color: #dc3545;
+        }
+
+        .error-msg {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-msg.show { display: block; }
+
+        /* Theme Picker */
+        .theme-picker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .theme-option {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            font-family: 'Sarabun', sans-serif;
+            background: var(--card-bg);
+            color: var(--text-sub);
+        }
+
+        .theme-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .theme-option.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .theme-option .dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin: 0 auto 6px;
+        }
+
+        /* Button */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn:hover { background: var(--primary-dark); }
+
+        .btn-link {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            color: var(--primary);
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-link:hover { opacity: 0.7; }
+
+        /* Status */
+        .status-msg {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status-msg.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 400px) {
+            .theme-picker { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="header">
+        <h1>📋 บันทึกข้อมูลส่วนตัว</h1>
+        <p>ข้อมูลจะถูกเก็บใน localStorage ของเบราว์เซอร์</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Personal Info Form -->
+        <div class="card">
+            <h2>👤 ข้อมูลส่วนตัว</h2>
+
+            <div class="form-group">
+                <label>ชื่อ-นามสกุล</label>
+                <input type="text" id="name" placeholder="เช่น Prayut ">
+                <div class="error-msg" id="errName"></div>
+            </div>
+
+            <div class="form-group">
+                <label>อีเมล</label>
+                <input type="email" id="email" placeholder="เช่น Prayut@email.com">
+                <div class="error-msg" id="errEmail"></div>
+            </div>
+
+            <div class="form-group">
+                <label>เบอร์โทรศัพท์</label>
+                <input type="tel" id="phone" placeholder="เช่น 0xxxxxxxx">
+                <div class="error-msg" id="errPhone"></div>
+            </div>
+        </div>
+
+        <!-- Theme Selection -->
+        <div class="card">
+            <h2>🎨 เลือก Theme</h2>
+            <div class="theme-picker" id="themePicker">
+                <div class="theme-option active" data-theme="light" onclick="selectTheme('light')">
+                    <div class="dot" style="background: linear-gradient(135deg, #f0f2f5, #ffffff);border:1px solid #ccc;"></div>
+                    Light
+                </div>
+                <div class="theme-option" data-theme="dark" onclick="selectTheme('dark')">
+                    <div class="dot" style="background: linear-gradient(135deg, #121212, #1e1e1e);"></div>
+                    Dark
+                </div>
+                <div class="theme-option" data-theme="warm" onclick="selectTheme('warm')">
+                    <div class="dot" style="background: linear-gradient(135deg, #fdf6ec, #d4782f);"></div>
+                    Warm
+                </div>
+                <div class="theme-option" data-theme="ocean" onclick="selectTheme('ocean')">
+                    <div class="dot" style="background: linear-gradient(135deg, #e8f4f8, #0891b2);"></div>
+                    Ocean
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <button class="btn" onclick="saveData()">💾 บันทึกข้อมูล</button>
+        <div class="status-msg" id="statusMsg"></div>
+
+        <a href="lab4_1b.html" class="btn-link">📄 ไปหน้าแสดงข้อมูล →</a>
+
+    </div>
+
+    <script>
+        let selectedTheme = "light";
+
+        // โหลด theme จาก localStorage ตอนเปิดหน้า
+        function init() {
+            const saved = localStorage.getItem("userProfile");
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById("name").value = data.name || "";
+                document.getElementById("email").value = data.email || "";
+                document.getElementById("phone").value = data.phone || "";
+                if (data.theme) {
+                    selectTheme(data.theme);
+                }
+            }
+        }
+
+        function selectTheme(theme) {
+            selectedTheme = theme;
+            document.body.setAttribute("data-theme", theme);
+
+            // Update active state
+            document.querySelectorAll(".theme-option").forEach(el => {
+                el.classList.toggle("active", el.getAttribute("data-theme") === theme);
+            });
+        }
+
+        function clearErrors() {
+            document.querySelectorAll(".error-msg").forEach(el => {
+                el.classList.remove("show");
+                el.textContent = "";
+            });
+            document.querySelectorAll("input").forEach(el => {
+                el.classList.remove("input-error");
+            });
+        }
+
+        function showError(inputId, errorId, msg) {
+            document.getElementById(inputId).classList.add("input-error");
+            const el = document.getElementById(errorId);
+            el.textContent = msg;
+            el.classList.add("show");
+        }
+
+        function saveData() {
+            clearErrors();
+            let hasError = false;
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+
+            if (name === "") {
+                showError("name", "errName", "กรุณากรอกชื่อ-นามสกุล");
+                hasError = true;
+            }
+
+            if (email === "" || !email.includes("@")) {
+                showError("email", "errEmail", "กรุณากรอกอีเมลที่ถูกต้อง");
+                hasError = true;
+            }
+
+            if (phone === "" || phone.length < 9 || isNaN(phone)) {
+                showError("phone", "errPhone", "กรุณากรอกเบอร์โทรที่ถูกต้อง (ตัวเลข 9-10 หลัก)");
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Save to localStorage
+            const profile = {
+                name: name,
+                email: email,
+                phone: phone,
+                theme: selectedTheme,
+                savedAt: new Date().toLocaleString("th-TH")
+            };
+
+            localStorage.setItem("userProfile", JSON.stringify(profile));
+
+            // Show success
+            const statusEl = document.getElementById("statusMsg");
+            statusEl.textContent = "✅ บันทึกข้อมูลเรียบร้อยแล้ว!";
+            statusEl.className = "status-msg success";
+            setTimeout(() => { statusEl.className = "status-msg"; }, 3000);
+        }
+
+        // Init on load
+        init();
+    </script>
+
+</body>
+</html>

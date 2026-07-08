@@ -3,23 +3,401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Portfolio - Kawin Supotnuntaboon</title>
+    <meta name="description" content="Portfolio of Kawin Supotnuntaboon - CSI204 Student">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #0a0e1a;
+            color: #e0e6f0;
+            min-height: 100vh;
+        }
+
+        /* ===== Header ===== */
+        header {
+            background: linear-gradient(135deg, #0f1b3d 0%, #0f4c81 40%, #1a6fb5 70%, #2d8fd5 100%);
+            text-align: center;
+            padding: 60px 20px 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 70%, rgba(45, 143, 213, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(100, 200, 255, 0.1) 0%, transparent 50%);
+            animation: floatBg 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatBg {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-20px, -10px) rotate(2deg); }
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #ffffff;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 20px rgba(45, 143, 213, 0.5);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== Profile Image ===== */
+        .profile-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: -70px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .profile-img-container {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, #2d8fd5, #64c8ff, #2d8fd5);
+            box-shadow: 0 8px 32px rgba(45, 143, 213, 0.4),
+                        0 0 60px rgba(45, 143, 213, 0.15);
+            animation: glowPulse 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 8px 32px rgba(45, 143, 213, 0.4), 0 0 40px rgba(45, 143, 213, 0.1); }
+            100% { box-shadow: 0 8px 40px rgba(45, 143, 213, 0.6), 0 0 80px rgba(45, 143, 213, 0.2); }
+        }
+
+        .profile-img-container img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #0a0e1a;
+        }
+
+        /* ===== Main Content ===== */
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px 40px;
+        }
+
+        /* ===== Cards ===== */
+        .card {
+            background: linear-gradient(145deg, rgba(20, 28, 50, 0.9), rgba(15, 20, 40, 0.95));
+            border: 1px solid rgba(45, 143, 213, 0.15);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(45, 143, 213, 0.15);
+            border-color: rgba(45, 143, 213, 0.35);
+        }
+
+        .card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            color: #64c8ff;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(45, 143, 213, 0.15);
+            font-size: 1.1rem;
+        }
+
+        /* ===== Info List ===== */
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .info-list li:hover {
+            background: rgba(45, 143, 213, 0.08);
+            transform: translateX(6px);
+        }
+
+        .info-list li .label {
+            font-weight: 600;
+            color: #8bb8d8;
+            min-width: 120px;
+        }
+
+        .info-list li .value {
+            color: #d0daea;
+        }
+
+        /* ===== Skills ===== */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .skill-item {
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .skill-item:hover {
+            background: rgba(45, 143, 213, 0.1);
+            border-color: rgba(45, 143, 213, 0.3);
+            transform: scale(1.03);
+        }
+
+        .skill-name {
+            font-weight: 600;
+            color: #b0c8e0;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .skill-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .skill-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #0f4c81, #2d8fd5, #64c8ff);
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* ===== About Text ===== */
+        .about-text {
+            line-height: 1.8;
+            color: #b0c0d8;
+            font-size: 1.05rem;
+        }
+
+        /* ===== Interests Tags ===== */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            padding: 8px 18px;
+            border-radius: 20px;
+            background: rgba(45, 143, 213, 0.1);
+            border: 1px solid rgba(45, 143, 213, 0.25);
+            color: #8bc4e8;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .tag:hover {
+            background: rgba(45, 143, 213, 0.2);
+            border-color: rgba(100, 200, 255, 0.5);
+            color: #a8dcf8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(45, 143, 213, 0.2);
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            background: linear-gradient(180deg, transparent 0%, rgba(15, 20, 40, 0.8) 100%);
+            text-align: center;
+            padding: 30px 20px;
+            color: rgba(160, 180, 210, 0.6);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(45, 143, 213, 0.1);
+        }
+
+        footer span {
+            color: #64c8ff;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.8rem; }
+            .skills-grid { grid-template-columns: 1fr; }
+            .info-list li .label { min-width: 90px; }
+            main { padding: 20px 14px 30px; }
+        }
+
+        /* ===== Fade-in Animation ===== */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .fade-in:nth-child(1) { animation-delay: 0.1s; }
+        .fade-in:nth-child(2) { animation-delay: 0.25s; }
+        .fade-in:nth-child(3) { animation-delay: 0.4s; }
+        .fade-in:nth-child(4) { animation-delay: 0.55s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
 </head>
-       <title>Landing Page - [Kawin Supotnuntaboon]</title>
-       <style>
-            body {font-family: 'sarabun', sans-serif; margin:0; padding:0;}
-            header {background: #0f4c81; text-align: center;}
-            section {padding: 20px; max-width: 800px; margin: auto;}
-            footer {background: #333; color: white; text-align: center; padding: 10px;}
-       </style>    
 <body>
-    <header> <h1>Welcome to my Portfolio</h1></header>
-        <section>
-            <h2>About Me</h2>
-            <p><strong>Name:</strong> Kawin Supotnuntaboon</p>
-            <p><strong>Student ID:</strong> 6709186187</p>
-        </section>
-        <footer>@ 2026 - CSI204</footer>
-    
+
+    <header>
+        <h1>Welcome to my Portfolio</h1>
+        <p>CSI204 — Web Application Development</p>
+    </header>
+
+    <div class="profile-wrapper">
+        <div class="profile-img-container">
+            <img src="https://scontent.fbkk12-2.fna.fbcdn.net/v/t39.30808-1/356006681_1242515496632045_1538941985480973041_n.jpg?stp=dst-jpg_tt6&cstp=mx953x960&ctp=s200x200&_nc_cat=104&ccb=1-7&_nc_sid=e99d92&_nc_ohc=aj7N5cikEdEQ7kNvwEB9p2h&_nc_oc=AdoUr55jvKNsMabFovdYtEuOA2Q0ZyzkAZFRKAZrcgbrw38a4XeEhQgJucnwgxL7Cdo&_nc_zt=24&_nc_ht=scontent.fbkk12-2.fna&_nc_gid=oJmX4pwwGa3jb_cPdnSevw&_nc_ss=7b2a8&oh=00_AQB3lEkmDNttxbiiNLn9vK7TrQBWXrYIVJILNwagsOaumQ&oe=6A53BA86" alt="Kawin Supotnuntaboon Profile Photo">
+        </div>
+    </div>
+
+    <main>
+        <!-- About Me Card -->
+        <div class="card fade-in" id="about-section">
+            <h2><span class="icon">👤</span> About Me</h2>
+            <p class="about-text">
+                สวัสดีครับ ผมชื่อ กวิน สุพจนันทบลูลย์ นักศึกษาที่มีความสนใจในด้านการพัฒนาเว็บแอปพลิเคชัน
+                กำลังศึกษาอยู่ในหลักสูตร CSI204 เพื่อเสริมทักษะการเขียนโปรแกรมและออกแบบเว็บไซต์
+            </p>
+        </div>
+
+        <!-- Personal Info Card -->
+        <div class="card fade-in" id="info-section">
+            <h2><span class="icon">📋</span> Personal Info</h2>
+            <ul class="info-list">
+                <li>
+                    <span class="label">Name</span>
+                    <span class="value">Kawin Supotnuntaboon</span>
+                </li>
+                <li>
+                    <span class="label">Student ID</span>
+                    <span class="value">6709186187</span>
+                </li>
+                <li>
+                    <span class="label">Course</span>
+                    <span class="value">CSI204 — Web Application Development</span>
+                </li>
+                <li>
+                    <span class="label">University</span>
+                    <span class="value">Sripatum University</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Skills Card -->
+        <div class="card fade-in" id="skills-section">
+            <h2><span class="icon">💡</span> Skills</h2>
+            <div class="skills-grid">
+                <div class="skill-item">
+                    <div class="skill-name">HTML</div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">CSS</div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">JavaScript</div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="65"></div></div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">Web Design</div>
+                    <div class="skill-bar"><div class="skill-fill" data-width="70"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interests Card -->
+        <div class="card fade-in" id="interests-section">
+            <h2><span class="icon">🎯</span> Interests</h2>
+            <div class="tags">
+                <span class="tag">Web Development</span>
+                <span class="tag">UI/UX Design</span>
+                <span class="tag">Programming</span>
+                <span class="tag">Technology</span>
+                <span class="tag">Gaming</span>
+                <span class="tag">Photography</span>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 — <span>CSI204</span> | Kawin Supotnuntaboon</p>
+    </footer>
+
+    <script>
+        // Animate skill bars on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const fills = entry.target.querySelectorAll('.skill-fill');
+                    fills.forEach(fill => {
+                        const width = fill.getAttribute('data-width');
+                        fill.style.width = width + '%';
+                    });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const skillsSection = document.getElementById('skills-section');
+        if (skillsSection) observer.observe(skillsSection);
+    </script>
+
 </body>
 </html>

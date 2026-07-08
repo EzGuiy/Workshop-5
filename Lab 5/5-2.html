@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณค่าส่ง</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1565c0, #1e88e5, #42a5f5);
+            color: white;
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header p { font-size: 0.88rem; opacity: 0.85; margin-top: 4px; }
+
+        .container {
+            max-width: 600px;
+            margin: 24px auto;
+            padding: 0 16px 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #eee;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #1565c0;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+            color: #444;
+        }
+
+        .form-group label span {
+            font-weight: 400;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: 'Sarabun', sans-serif;
+            background: white;
+            color: #333;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1565c0;
+            box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.12);
+        }
+
+        .form-group input.input-error {
+            border-color: #dc3545;
+        }
+
+        .error-msg {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-msg.show { display: block; }
+
+        /* Shipping options info */
+        .shipping-info {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .shipping-info h4 {
+            color: #1565c0;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .shipping-info table {
+            width: 100%;
+        }
+
+        .shipping-info table td {
+            padding: 4px 0;
+        }
+
+        .shipping-info table td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Free shipping badge */
+        .free-badge {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            color: #155724;
+            margin-bottom: 14px;
+        }
+
+        .free-badge strong { color: #0d6e2d; }
+
+        /* Button */
+        .btn-calc {
+            width: 100%;
+            padding: 12px;
+            background: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-calc:hover { background: #0d47a1; }
+
+        .btn-reset {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: #888;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Sarabun', sans-serif;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover { background: #f8f8f8; color: #555; }
+
+        /* Result */
+        .result-section { display: none; }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .result-row:last-child { border-bottom: none; }
+        .result-row .label { color: #666; }
+        .result-row .value { font-weight: 600; color: #333; }
+
+        .result-row.free-shipping .value {
+            color: #27ae60;
+            font-weight: 700;
+        }
+
+        .result-row.total {
+            border-top: 2px solid #1565c0;
+            border-bottom: none;
+            margin-top: 8px;
+            padding-top: 14px;
+        }
+
+        .result-row.total .label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .result-row.total .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1565c0;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .result-badge.free {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .result-badge.paid {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* Shipping method display */
+        .shipping-method-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: #f5f9ff;
+            border: 1px solid #bbdefb;
+            margin-bottom: 14px;
+        }
+
+        .shipping-method-display .method-icon {
+            font-size: 1.5rem;
+        }
+
+        .shipping-method-display .method-name {
+            font-weight: 600;
+            color: #1565c0;
+        }
+
+        .shipping-method-display .method-price {
+            margin-left: auto;
+            font-weight: 700;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>📦 ระบบคำนวณค่าส่ง</h1>
+        <p>คำนวณราคาสินค้ารวมค่าจัดส่ง พร้อมเงื่อนไขส่งฟรี</p>
+    </div>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>📝 กรอกข้อมูล</h2>
+
+            <div class="shipping-info">
+                <h4>📬 อัตราค่าจัดส่ง</h4>
+                <table>
+                    <tr><td>ใช้มิติ Warp</td><td>1,000,000 บาท</td></tr>
+                    <tr><td>🚀 EMS (ด่วนพิเศษ)</td><td>50 บาท</td></tr>
+                    <tr><td>📮 ลงทะเบียน</td><td>30 บาท</td></tr>
+                    <tr><td>✉️ ธรรมดา</td><td>15 บาท</td></tr>
+                </table>
+            </div>
+
+            <div class="free-badge">
+                🎉 <strong>ซื้อครบ 500 บาท ส่งฟรี!</strong> ทุกรูปแบบการจัดส่ง
+            </div>
+
+            <div class="form-group">
+                <label>ราคาสินค้า <span>(บาท)</span></label>
+                <input type="number" id="productPrice" placeholder="เช่น 350" min="0">
+                <div class="error-msg" id="errPrice"></div>
+            </div>
+
+            <div class="form-group">
+                <label>รูปแบบการจัดส่ง</label>
+                <select id="shippingMethod">
+                    <option value="1000000">มิติ Warp — 1,000,000 บาท</option>
+                    <option value="50">🚀 EMS (ด่วนพิเศษ) — 50 บาท</option>
+                    <option value="30">📮 ลงทะเบียน — 30 บาท</option>
+                    <option value="15">✉️ ธรรมดา — 15 บาท</option>
+                </select>
+            </div>
+
+            <button class="btn-calc" onclick="calculate()">💰 คำนวณราคารวม</button>
+            <button class="btn-reset" onclick="resetAll()">ล้างข้อมูล</button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-section" id="resultSection">
+            <div class="card">
+                <h2>🧾 สรุปราคา</h2>
+
+                <div id="badgeArea"></div>
+                <div id="methodDisplay"></div>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const methodNames = {
+            "1000000": { name: "มิติ Warp", icon: "⏳" },
+            "50": { name: "EMS (ด่วนพิเศษ)", icon: "🚀" },
+            "30": { name: "ลงทะเบียน", icon: "📮" },
+            "15": { name: "ธรรมดา", icon: "✉️" }
+        };
+
+        function formatNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function calculate() {
+            // Clear errors
+            document.getElementById("errPrice").classList.remove("show");
+            document.getElementById("productPrice").classList.remove("input-error");
+
+            const priceInput = document.getElementById("productPrice").value.trim();
+            const productPrice = parseFloat(priceInput);
+
+            // Validation
+            if (priceInput === "" || isNaN(productPrice) || productPrice <= 0) {
+                document.getElementById("productPrice").classList.add("input-error");
+                const errEl = document.getElementById("errPrice");
+                errEl.textContent = "กรุณากรอกราคาสินค้าที่ถูกต้อง (มากกว่า 0)";
+                errEl.classList.add("show");
+                return;
+            }
+
+            const shippingSelect = document.getElementById("shippingMethod");
+            const shippingCost = parseInt(shippingSelect.value);
+            const method = methodNames[shippingSelect.value];
+
+            // เงื่อนไขพิเศษ: ซื้อครบ 500 ส่งฟรี
+            let actualShipping = shippingCost;
+            let isFreeShipping = false;
+
+            if (productPrice >= 500 && shippingCost !== 1000000) {
+                actualShipping = 0;
+                isFreeShipping = true;
+            }
+
+            const total = productPrice + actualShipping;
+
+            // Badge
+            document.getElementById("badgeArea").innerHTML = isFreeShipping
+                ? '<span class="result-badge free">🎉 ได้รับค่าส่งฟรี!</span>'
+                : '<span class="result-badge paid">📦 มีค่าจัดส่ง</span>';
+
+            // Method display
+            document.getElementById("methodDisplay").innerHTML =
+                '<div class="shipping-method-display">' +
+                    '<span class="method-icon">' + method.icon + '</span>' +
+                    '<span class="method-name">' + method.name + '</span>' +
+                    '<span class="method-price">' + (isFreeShipping ? '<s style="color:#999;">' + shippingCost + ' บาท</s> ฟรี!' : shippingCost + ' บาท') + '</span>' +
+                '</div>';
+
+            // Result rows
+            let html =
+                '<div class="result-row"><span class="label">ราคาสินค้า</span><span class="value">' + formatNumber(productPrice) + ' บาท</span></div>';
+
+            if (isFreeShipping) {
+                html += '<div class="result-row free-shipping"><span class="label">ค่าจัดส่ง (' + method.name + ')</span><span class="value">ฟรี! (ปกติ ' + shippingCost + ' บาท)</span></div>';
+            } else {
+                html += '<div class="result-row"><span class="label">ค่าจัดส่ง (' + method.name + ')</span><span class="value">' + formatNumber(actualShipping) + ' บาท</span></div>';
+                html += '<div class="result-row"><span class="label" style="font-size:0.85rem;color:#999;">💡 ซื้อเพิ่มอีก ' + formatNumber(500 - productPrice) + ' บาท จะได้ส่งฟรี</span><span class="value"></span></div>';
+            }
+
+            html += '<div class="result-row total"><span class="label">ราคารวมทั้งสิ้น</span><span class="value">' + formatNumber(total) + ' บาท</span></div>';
+
+            document.getElementById("resultContent").innerHTML = html;
+
+            // Show
+            document.getElementById("resultSection").style.display = "block";
+            document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function resetAll() {
+            document.getElementById("productPrice").value = "";
+            document.getElementById("shippingMethod").value = "50";
+            document.getElementById("resultSection").style.display = "none";
+            document.getElementById("errPrice").classList.remove("show");
+            document.getElementById("productPrice").classList.remove("input-error");
+        }
+    </script>
+
+</body>
+</html>

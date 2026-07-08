@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เลือกสินค้า - Shopping</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #6c3483, #8e44ad, #a569bd);
+            color: white;
+            text-align: center;
+            padding: 24px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header p { font-size: 0.88rem; opacity: 0.8; margin-top: 2px; }
+
+        /* Cart badge */
+        .cart-bar {
+            background: rgba(255,255,255,0.12);
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cart-bar .cart-info {
+            font-size: 0.95rem;
+        }
+
+        .cart-bar .cart-info strong {
+            font-size: 1.05rem;
+        }
+
+        .btn-view-cart {
+            padding: 8px 18px;
+            background: white;
+            color: #6c3483;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-view-cart:hover { background: #f0e6f6; transform: translateY(-1px); }
+
+        /* Container */
+        .container {
+            max-width: 700px;
+            margin: 24px auto;
+            padding: 0 16px 40px;
+        }
+
+        /* Section title */
+        .section-title {
+            font-size: 1.1rem;
+            color: #6c3483;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        /* Product grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #eee;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            background: #f8f4fc;
+        }
+
+        .product-info {
+            padding: 12px 14px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .product-desc {
+            font-size: 0.82rem;
+            color: #888;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #6c3483;
+            margin-bottom: 10px;
+        }
+
+        .product-price span {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #999;
+        }
+
+        /* Quantity control */
+        .qty-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            font-family: 'Sarabun', sans-serif;
+            color: #555;
+        }
+
+        .qty-btn:hover {
+            background: #f0e6f6;
+            border-color: #a569bd;
+            color: #6c3483;
+        }
+
+        .qty-display {
+            width: 36px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        /* Add to cart button */
+        .btn-add {
+            width: 100%;
+            padding: 9px;
+            background: #8e44ad;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover { background: #6c3483; }
+
+        .btn-add.added {
+            background: #27ae60;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Comparison card */
+        .compare-card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-top: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #eee;
+        }
+
+        .compare-card h2 {
+            font-size: 1.1rem;
+            color: #6c3483;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0e6f6;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .compare-table thead th {
+            background: #f8f4fc;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #6c3483;
+        }
+
+        .compare-table thead th:first-child {
+            border-radius: 6px 0 0 0;
+        }
+
+        .compare-table thead th:last-child {
+            border-radius: 0 6px 0 0;
+        }
+
+        .compare-table tbody td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: top;
+        }
+
+        .compare-table tbody td:first-child {
+            font-weight: 600;
+            color: #555;
+            white-space: nowrap;
+        }
+
+        .tag-local {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #d4edda;
+            color: #155724;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .tag-session {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #e8daef;
+            color: #6c3483;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .product-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🛍️ เลือกสินค้า</h1>
+        <p>เพิ่มสินค้าลงตะกร้า — เก็บข้อมูลใน sessionStorage</p>
+        <div class="cart-bar">
+            <div class="cart-info">
+                🛒 ตะกร้า: <strong id="cartCount">0</strong> รายการ | รวม <strong id="cartTotal">0.00</strong> บาท
+            </div>
+            <a href="lab4_2b.html" class="btn-view-cart">ดูตะกร้า →</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <p class="section-title">📦 สินค้าทั้งหมด</p>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Products will be rendered by JS -->
+        </div>
+
+        <!-- Comparison Section -->
+        <div class="compare-card">
+            <h2>📚 เปรียบเทียบ localStorage vs sessionStorage</h2>
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>คุณสมบัติ</th>
+                        <th><span class="tag-local">localStorage</span></th>
+                        <th><span class="tag-session">sessionStorage</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>อายุข้อมูล</td>
+                        <td>ถาวร — อยู่จนกว่าจะลบเอง</td>
+                        <td>ชั่วคราว — หายเมื่อปิด tab/เบราว์เซอร์</td>
+                    </tr>
+                    <tr>
+                        <td>ขอบเขต</td>
+                        <td>ใช้ร่วมกันได้ทุก tab ของ domain เดียวกัน</td>
+                        <td>แยกตาม tab — tab อื่นเข้าถึงไม่ได้</td>
+                    </tr>
+                    <tr>
+                        <td>ความจุ</td>
+                        <td>~5-10 MB</td>
+                        <td>~5-10 MB</td>
+                    </tr>
+                    <tr>
+                        <td>เหมาะกับ</td>
+                        <td>ข้อมูลถาวร เช่น Theme, โปรไฟล์, การตั้งค่า</td>
+                        <td>ข้อมูลชั่วคราว เช่น ตะกร้าสินค้า, ฟอร์มชั่วคราว</td>
+                    </tr>
+                    <tr>
+                        <td>API</td>
+                        <td>setItem(), getItem(), removeItem(), clear()</td>
+                        <td>setItem(), getItem(), removeItem(), clear() (เหมือนกัน)</td>
+                    </tr>
+                    <tr>
+                        <td>ตัวอย่างใน Workshop</td>
+                        <td>Lab 4-1 (ข้อมูลส่วนตัว + Theme)</td>
+                        <td>Lab 4-2 (ตะกร้าสินค้าชั่วคราว)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== Product Data =====
+        const products = [
+            { id: 1, name: "หูฟัง Bluetooth", desc: "หูฟังไร้สาย เสียงดี แบตอึด", price: 1290, emoji: "🎧" },
+            { id: 2, name: "เมาส์ไร้สาย", desc: "เมาส์ ergonomic ใช้งานสบาย", price: 590, emoji: "🖱️" },
+            { id: 3, name: "คีย์บอร์ด Mechanical", desc: "คีย์บอร์ดสวิตช์แดง พิมพ์สนุก", price: 1890, emoji: "⌨️" },
+            { id: 4, name: "แท่นชาร์จ USB-C", desc: "ชาร์จเร็ว 65W รองรับทุกอุปกรณ์", price: 890, emoji: "🔌" },
+            { id: 5, name: "กระเป๋าโน๊ตบุ๊ค", desc: "กระเป๋ากันน้ำ ใส่ได้ถึง 15.6 นิ้ว", price: 790, emoji: "💼" },
+            { id: 6, name: "Webcam HD 1080p", desc: "กล้องเว็บแคมคมชัด สำหรับประชุม", price: 990, emoji: "📷" },
+            { id: 7, name: "ลำโพง Portable", desc: "ลำโพงพกพา กันน้ำ IPX5", price: 1490, emoji: "🔊" },
+            { id: 8, name: "USB Flash Drive 64GB", desc: "แฟลชไดรฟ์ USB 3.0 เร็วแรง", price: 290, emoji: "💾" }
+        ];
+
+        // Track quantities per product
+        let quantities = {};
+        products.forEach(p => { quantities[p.id] = 1; });
+
+        function formatNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // ===== Render Products =====
+        function renderProducts() {
+            const grid = document.getElementById("productGrid");
+            grid.innerHTML = products.map(p =>
+                '<div class="product-card">' +
+                    '<div class="product-img">' + p.emoji + '</div>' +
+                    '<div class="product-info">' +
+                        '<div class="product-name">' + p.name + '</div>' +
+                        '<div class="product-desc">' + p.desc + '</div>' +
+                        '<div class="product-price">' + formatNumber(p.price) + ' <span>บาท</span></div>' +
+                        '<div class="qty-row">' +
+                            '<button class="qty-btn" onclick="changeQty(' + p.id + ', -1)">−</button>' +
+                            '<span class="qty-display" id="qty' + p.id + '">1</span>' +
+                            '<button class="qty-btn" onclick="changeQty(' + p.id + ', 1)">+</button>' +
+                        '</div>' +
+                        '<button class="btn-add" id="btnAdd' + p.id + '" onclick="addToCart(' + p.id + ')">🛒 เพิ่มลงตะกร้า</button>' +
+                    '</div>' +
+                '</div>'
+            ).join("");
+        }
+
+        function changeQty(productId, delta) {
+            quantities[productId] = Math.max(1, (quantities[productId] || 1) + delta);
+            document.getElementById("qty" + productId).textContent = quantities[productId];
+        }
+
+        // ===== Cart (sessionStorage) =====
+        function getCart() {
+            const data = sessionStorage.getItem("shoppingCart");
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveCart(cart) {
+            sessionStorage.setItem("shoppingCart", JSON.stringify(cart));
+            updateCartBar();
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const qty = quantities[productId] || 1;
+            let cart = getCart();
+
+            // Check if already in cart
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += qty;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    emoji: product.emoji,
+                    qty: qty
+                });
+            }
+
+            saveCart(cart);
+
+            // Button feedback
+            const btn = document.getElementById("btnAdd" + productId);
+            btn.textContent = "✅ เพิ่มแล้ว!";
+            btn.classList.add("added");
+            setTimeout(() => {
+                btn.textContent = "🛒 เพิ่มลงตะกร้า";
+                btn.classList.remove("added");
+            }, 1200);
+
+            // Reset qty
+            quantities[productId] = 1;
+            document.getElementById("qty" + productId).textContent = "1";
+
+            // Toast
+            showToast('เพิ่ม "' + product.name + '" x' + qty + ' ลงตะกร้าแล้ว!');
+        }
+
+        function updateCartBar() {
+            const cart = getCart();
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            document.getElementById("cartCount").textContent = totalItems;
+            document.getElementById("cartTotal").textContent = formatNumber(totalPrice);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => { toast.classList.remove("show"); }, 2000);
+        }
+
+        // Init
+        renderProducts();
+        updateCartBar();
+    </script>
+
+</body>
+</html>

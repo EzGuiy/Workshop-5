@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 8-2: ระบบขายสินค้า</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #e74c3c;
+            padding-bottom: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: #fff;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #e74c3c;
+            color: #fff;
+        }
+        tr:nth-child(even) {
+            background-color: #fdf2f2;
+        }
+        .summary-table th {
+            background-color: #27ae60;
+        }
+        .summary-table tr:nth-child(even) {
+            background-color: #f0faf4;
+        }
+    </style>
+</head>
+<body>
+    <h1>ระบบขายสินค้า</h1>
+
+    <h2>ตารางสินค้า (for loop)</h2>
+    <div id="forTable"></div>
+
+    <h2>ตารางสินค้า (while loop)</h2>
+    <div id="whileTable"></div>
+
+    <h2>ตารางสินค้า (do-while loop)</h2>
+    <div id="dowhileTable"></div>
+
+    <h2>สรุปยอดชำระ</h2>
+    <div id="summary"></div>
+
+    <script>
+        // สร้าง Array สินค้าอย่างน้อย 5 รายการ
+        const products = [
+            { name: "Keyboard", price: 1200, qty: 2 },
+            { name: "Mouse", price: 500, qty: 3 },
+            { name: "Monitor", price: 4500, qty: 1 },
+            { name: "Speaker", price: 1500, qty: 1 },
+            { name: "Headphones", price: 800, qty: 2 }
+        ];
+
+        // ฟังก์ชันสร้างหัวตาราง
+        function tableHeader() {
+            return "<table><tr><th>ลำดับ</th><th>ชื่อสินค้า</th><th>ราคา</th><th>จำนวน</th><th>รวม</th></tr>";
+        }
+
+        // 1. ใช้ for loop สร้างตาราง
+        let forHtml = tableHeader();
+        for (let i = 0; i < products.length; i++) {
+            let total = products[i].price * products[i].qty;
+            forHtml += `<tr><td>${i + 1}</td><td>${products[i].name}</td><td>${products[i].price.toLocaleString()}</td><td>${products[i].qty}</td><td>${total.toLocaleString()}</td></tr>`;
+        }
+        forHtml += "</table>";
+        document.getElementById("forTable").innerHTML = forHtml;
+
+        // 2. ใช้ while loop สร้างตาราง
+        let whileHtml = tableHeader();
+        let j = 0;
+        while (j < products.length) {
+            let total = products[j].price * products[j].qty;
+            whileHtml += `<tr><td>${j + 1}</td><td>${products[j].name}</td><td>${products[j].price.toLocaleString()}</td><td>${products[j].qty}</td><td>${total.toLocaleString()}</td></tr>`;
+            j++;
+        }
+        whileHtml += "</table>";
+        document.getElementById("whileTable").innerHTML = whileHtml;
+
+        // 3. ใช้ do-while loop สร้างตาราง
+        let dowhileHtml = tableHeader();
+        let k = 0;
+        do {
+            let total = products[k].price * products[k].qty;
+            dowhileHtml += `<tr><td>${k + 1}</td><td>${products[k].name}</td><td>${products[k].price.toLocaleString()}</td><td>${products[k].qty}</td><td>${total.toLocaleString()}</td></tr>`;
+            k++;
+        } while (k < products.length);
+        dowhileHtml += "</table>";
+        document.getElementById("dowhileTable").innerHTML = dowhileHtml;
+
+        // 4. คำนวณยอดรวมก่อนส่วนลด
+        let grandTotal = 0;
+        for (let i = 0; i < products.length; i++) {
+            grandTotal += products[i].price * products[i].qty;
+        }
+
+        // 5. คำนวณส่วนลดตามเงื่อนไข
+        let discountRate = 0;
+        if (grandTotal >= 10000) {
+            discountRate = 10;
+        } else if (grandTotal >= 5000) {
+            discountRate = 5;
+        }
+        let discountAmount = grandTotal * (discountRate / 100);
+        let afterDiscount = grandTotal - discountAmount;
+
+        // 6. คำนวณ VAT 7%
+        let vat = afterDiscount * 0.07;
+        let netTotal = afterDiscount + vat;
+
+        // แสดงสรุปในตาราง
+        let summaryHtml = `<table class="summary-table">
+            <tr><th>รายการ</th><th>จำนวนเงิน (บาท)</th></tr>
+            <tr><td>ราคารวม</td><td>${grandTotal.toLocaleString()}</td></tr>
+            <tr><td>ส่วนลด (${discountRate}%)</td><td>${discountAmount.toLocaleString()}</td></tr>
+            <tr><td>ราคาหลังหักส่วนลด</td><td>${afterDiscount.toLocaleString()}</td></tr>
+            <tr><td>VAT 7%</td><td>${vat.toFixed(2)}</td></tr>
+            <tr><td><strong>ยอดสุทธิ</strong></td><td><strong>${netTotal.toFixed(2)}</strong></td></tr>
+        </table>`;
+        document.getElementById("summary").innerHTML = summaryHtml;
+    </script>
+</body>
+</html>

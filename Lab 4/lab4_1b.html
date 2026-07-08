@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แสดงข้อมูลที่บันทึก</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===== Theme Variables ===== */
+        :root {
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-sub: #666666;
+            --primary: #0f4c81;
+            --primary-dark: #0d3d6b;
+            --primary-light: rgba(15, 76, 129, 0.1);
+            --border: #dde1e6;
+            --input-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #e0e0e0;
+            --text-sub: #aaaaaa;
+            --primary: #4dabf7;
+            --primary-dark: #339af0;
+            --primary-light: rgba(77, 171, 247, 0.12);
+            --border: #333333;
+            --input-bg: #2a2a2a;
+        }
+
+        [data-theme="warm"] {
+            --bg: #fdf6ec;
+            --card-bg: #ffffff;
+            --text: #4a3728;
+            --text-sub: #8a7262;
+            --primary: #d4782f;
+            --primary-dark: #b8621f;
+            --primary-light: rgba(212, 120, 47, 0.1);
+            --border: #e8ddd0;
+            --input-bg: #fffdf9;
+        }
+
+        [data-theme="ocean"] {
+            --bg: #e8f4f8;
+            --card-bg: #ffffff;
+            --text: #1a3c4d;
+            --text-sub: #5a7a8a;
+            --primary: #0891b2;
+            --primary-dark: #0e7490;
+            --primary-light: rgba(8, 145, 178, 0.1);
+            --border: #bde0eb;
+            --input-bg: #f0faff;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 28px 20px;
+            transition: background 0.3s;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header p { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+
+        /* Container */
+        .container {
+            max-width: 550px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            transition: color 0.3s;
+        }
+
+        /* Profile display */
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 16px;
+            transition: background 0.3s;
+        }
+
+        .profile-name {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .profile-saved {
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+        }
+
+        /* Info row */
+        .info-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: var(--primary-light);
+            transition: background 0.3s;
+        }
+
+        .info-row .icon {
+            font-size: 1.2rem;
+            margin-right: 12px;
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .info-row .info-label {
+            font-size: 0.82rem;
+            color: var(--text-sub);
+        }
+
+        .info-row .info-value {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        /* Theme display */
+        .current-theme {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: var(--primary-light);
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .current-theme .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        /* Theme picker */
+        .theme-picker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .theme-option {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.82rem;
+            font-family: 'Sarabun', sans-serif;
+            background: var(--card-bg);
+            color: var(--text-sub);
+        }
+
+        .theme-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .theme-option.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .theme-option .tdot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin: 0 auto 4px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-sub);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 11px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: var(--primary);
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-link:hover { opacity: 0.7; }
+
+        /* Status */
+        .status-msg {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status-msg.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-msg.info {
+            display: block;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 400px) {
+            .theme-picker { grid-template-columns: repeat(2, 1fr); }
+            .btn-group { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="header">
+        <h1>📄 ข้อมูลที่บันทึก</h1>
+        <p>อ่านข้อมูลจาก localStorage</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Profile Display -->
+        <div class="card" id="profileCard">
+            <h2>👤 ข้อมูลส่วนตัว</h2>
+            <div id="profileContent">
+                <!-- จะถูกเติมด้วย JS -->
+            </div>
+        </div>
+
+        <!-- Theme Section -->
+        <div class="card" id="themeCard" style="display:none;">
+            <h2>🎨 Theme ปัจจุบัน & เปลี่ยน Theme</h2>
+            <div style="text-align:center;margin-bottom:12px;">
+                <span class="current-theme">
+                    <span class="dot"></span>
+                    <span id="currentThemeName">Light</span>
+                </span>
+            </div>
+            <div class="theme-picker" id="themePicker">
+                <div class="theme-option" data-theme="light" onclick="changeTheme('light')">
+                    <div class="tdot" style="background: linear-gradient(135deg, #f0f2f5, #ffffff);border:1px solid #ccc;"></div>
+                    Light
+                </div>
+                <div class="theme-option" data-theme="dark" onclick="changeTheme('dark')">
+                    <div class="tdot" style="background: linear-gradient(135deg, #121212, #1e1e1e);"></div>
+                    Dark
+                </div>
+                <div class="theme-option" data-theme="warm" onclick="changeTheme('warm')">
+                    <div class="tdot" style="background: linear-gradient(135deg, #fdf6ec, #d4782f);"></div>
+                    Warm
+                </div>
+                <div class="theme-option" data-theme="ocean" onclick="changeTheme('ocean')">
+                    <div class="tdot" style="background: linear-gradient(135deg, #e8f4f8, #0891b2);"></div>
+                    Ocean
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="actionButtons" style="display:none;">
+            <div class="btn-group">
+                <button class="btn btn-danger" onclick="clearData()">🗑️ ล้างข้อมูลทั้งหมด</button>
+                <a href="4-1.html" class="btn btn-primary" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;">✏️ แก้ไขข้อมูล</a>
+            </div>
+            <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+        <!-- Back link (always shown) -->
+        <a href="4-1.html" class="btn-link">← กลับไปหน้าบันทึกข้อมูล</a>
+
+    </div>
+
+    <script>
+        const themeNames = {
+            light: "Light",
+            dark: "Dark",
+            warm: "Warm",
+            ocean: "Ocean"
+        };
+
+        function loadProfile() {
+            const saved = localStorage.getItem("userProfile");
+            const content = document.getElementById("profileContent");
+
+            if (!saved) {
+                // ไม่มีข้อมูล
+                content.innerHTML =
+                    '<div class="empty-state">' +
+                        '<div class="empty-icon">📭</div>' +
+                        '<p><strong>ยังไม่มีข้อมูลที่บันทึก</strong></p>' +
+                        '<p style="font-size:0.88rem;">กรุณาไปที่หน้า <a href="4-1.html">บันทึกข้อมูล</a> ก่อน</p>' +
+                    '</div>';
+                document.getElementById("themeCard").style.display = "none";
+                document.getElementById("actionButtons").style.display = "none";
+                return;
+            }
+
+            const data = JSON.parse(saved);
+
+            // Apply theme
+            if (data.theme) {
+                applyTheme(data.theme);
+            }
+
+            // Get initials
+            const initials = data.name ? data.name.charAt(0).toUpperCase() : "?";
+
+            content.innerHTML =
+                '<div class="profile-avatar">' + initials + '</div>' +
+                '<div class="profile-name">' + escapeHtml(data.name) + '</div>' +
+                '<div class="profile-saved">บันทึกเมื่อ: ' + (data.savedAt || "-") + '</div>' +
+                '<div class="info-row">' +
+                    '<span class="icon">📧</span>' +
+                    '<div><div class="info-label">อีเมล</div><div class="info-value">' + escapeHtml(data.email) + '</div></div>' +
+                '</div>' +
+                '<div class="info-row">' +
+                    '<span class="icon">📱</span>' +
+                    '<div><div class="info-label">เบอร์โทรศัพท์</div><div class="info-value">' + escapeHtml(data.phone) + '</div></div>' +
+                '</div>' +
+                '<div class="info-row">' +
+                    '<span class="icon">🎨</span>' +
+                    '<div><div class="info-label">Theme ที่เลือก</div><div class="info-value">' + (themeNames[data.theme] || data.theme) + '</div></div>' +
+                '</div>';
+
+            document.getElementById("themeCard").style.display = "block";
+            document.getElementById("actionButtons").style.display = "block";
+        }
+
+        function applyTheme(theme) {
+            document.body.setAttribute("data-theme", theme);
+            document.getElementById("currentThemeName").textContent = themeNames[theme] || theme;
+
+            // Update active button
+            document.querySelectorAll(".theme-option").forEach(el => {
+                el.classList.toggle("active", el.getAttribute("data-theme") === theme);
+            });
+        }
+
+        function changeTheme(theme) {
+            applyTheme(theme);
+
+            // Update localStorage
+            const saved = localStorage.getItem("userProfile");
+            if (saved) {
+                const data = JSON.parse(saved);
+                data.theme = theme;
+                localStorage.setItem("userProfile", JSON.stringify(data));
+
+                showStatus("✅ เปลี่ยน Theme เป็น " + themeNames[theme] + " เรียบร้อย!", "success");
+
+                // Reload profile display
+                loadProfile();
+            }
+        }
+
+        function clearData() {
+            if (confirm("คุณต้องการลบข้อมูลทั้งหมดใช่หรือไม่?")) {
+                localStorage.removeItem("userProfile");
+                document.body.setAttribute("data-theme", "light");
+                showStatus("🗑️ ล้างข้อมูลเรียบร้อยแล้ว", "info");
+                loadProfile();
+            }
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById("statusMsg");
+            el.textContent = msg;
+            el.className = "status-msg " + type;
+            setTimeout(() => { el.className = "status-msg"; }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Init
+        loadProfile();
+    </script>
+
+</body>
+</html>

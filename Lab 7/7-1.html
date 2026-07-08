@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7-1: ระบบจัดการข้อมูลนักเรียน</title>
+</head>
+<body>
+    <h1>ระบบจัดการข้อมูลนักเรียน</h1>
+    <div id="studentTable"></div>
+    <div id="gradeA"></div>
+
+    <script>
+        // สร้าง Array Object นักเรียน (id, ชื่อ, คะแนน, เกรด)
+        const students = [
+            { id: 1, name: "สมรัก คำโต", scores: [85, 90, 88], grade: "A" },
+            { id: 2, name: "สมหมาย หายแล้ว", scores: [70, 80, 78], grade: "B" },
+            { id: 3, name: "สมบัติ เมทินีย์", scores: [95, 92, 94], grade: "A" },
+            { id: 4, name: "สมพบ งบหมด", scores: [65, 70, 68], grade: "C" },
+        ];
+
+        // แสดงตารางด้วย map()
+        function displayStudents() {
+            let tableHtml = "<table border='1'><tr><th>ID</th><th>ชื่อ</th><th>คะแนนเฉลี่ย</th><th>เกรด</th></tr>";
+            students.map(student => {
+                let avgScore = student.scores.reduce((a, b) => a + b, 0) / student.scores.length;
+                tableHtml += `<tr><td>${student.id}</td><td>${student.name}</td><td>${avgScore.toFixed(2)}</td><td>${student.grade}</td></tr>`;
+            });
+            tableHtml += "</table>";
+            document.getElementById("studentTable").innerHTML = tableHtml;
+
+            // หาคนที่ได้เกรด A ด้วย filter()
+            let gradeA = students.filter(s => s.grade === "A");
+            document.getElementById("gradeA").innerHTML = `นักเรียนที่ได้เกรด A: ${gradeA.map(s => s.name).join(", ")}`;
+        }
+
+        window.onload = displayStudents;
+    </script>
+</body>
+</html>

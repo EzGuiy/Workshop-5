@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7-2: ระบบนำเข้า/ส่งออกข้อมูล</title>
+</head>
+<body>
+    <h1>ระบบนำเข้า/ส่งออกข้อมูล</h1>
+
+    <h2>ข้อมูลสินค้า (forEach)</h2>
+    <div id="productList"></div>
+
+    <h2>สินค้าที่แปลงราคา (map)</h2>
+    <div id="mappedProducts"></div>
+
+    <h2>สินค้าราคาเกิน 2000 (filter)</h2>
+    <div id="filteredProducts"></div>
+
+    <h2>ราคารวมทั้งหมด (reduce)</h2>
+    <div id="totalPrice"></div>
+
+
+
+    <hr>
+    <h2>Export / Import ข้อมูล</h2>
+    <button onclick="exportJSON()">Export JSON</button>
+    <input type="file" id="importFile" accept=".json" onchange="importJSON(event)">
+    <div id="importResult"></div>
+
+    <script>
+        // สร้าง Array Object สินค้า
+        const products = [
+            { id: 1, name: "Watch", price: 3000 },
+            { id: 2, name: "Shoes", price: 2500 },
+            { id: 3, name: "Bag", price: 1200 },
+            { id: 4, name: "Hat", price: 800 }
+        ];
+
+
+
+        // ใช้งาน forEach() - แสดงข้อมูลสินค้า
+        let listHtml = "<ul>";
+        products.forEach(item => {
+            listHtml += `<li>${item.id}. ${item.name} - ราคา ${item.price} บาท</li>`;
+        });
+        listHtml += "</ul>";
+        document.getElementById("productList").innerHTML = listHtml;
+
+        // ใช้งาน map() - แปลงข้อมูลเพิ่ม VAT 7%
+        let mappedProducts = products.map(item => {
+            return { ...item, priceWithVAT: (item.price * 1.07).toFixed(2) };
+        });
+        let mapHtml = "<ul>";
+        mappedProducts.forEach(item => {
+            mapHtml += `<li>${item.name} - ราคารวม VAT: ${item.priceWithVAT} บาท</li>`;
+        });
+        mapHtml += "</ul>";
+        document.getElementById("mappedProducts").innerHTML = mapHtml;
+
+        // ใช้งาน filter() - กรองสินค้าราคาเกิน 2000
+        let expensiveProducts = products.filter(item => item.price > 2000);
+        let filterHtml = "<ul>";
+        expensiveProducts.forEach(item => {
+            filterHtml += `<li>${item.name} - ราคา ${item.price} บาท</li>`;
+        });
+        filterHtml += "</ul>";
+        document.getElementById("filteredProducts").innerHTML = filterHtml;
+
+        // ใช้งาน reduce() - คำนวณราคารวม
+        const total = products.reduce(
+            (sum, item) => sum + item.price, 0
+        );
+        document.getElementById("totalPrice").textContent = `ราคารวมทั้งหมด: ${total} บาท`;
+
+        // Export ข้อมูลเป็นไฟล์ JSON
+        function exportJSON() {
+            let dataStr = JSON.stringify(products, null, 2);
+            let blob = new Blob([dataStr], { type: "application/json" });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement("a");
+            a.href = url;
+            a.download = "products.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import ข้อมูลจากไฟล์ JSON
+        function importJSON(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+            let reader = new FileReader();
+            reader.onload = function (e) {
+                let importedData = JSON.parse(e.target.result);
+                let html = "<h3>ข้อมูลที่นำเข้า:</h3><ul>";
+                importedData.forEach(item => {
+                    html += `<li>${item.id}. ${item.name} - ราคา ${item.price} บาท</li>`;
+                });
+                html += "</ul>";
+                document.getElementById("importResult").innerHTML = html;
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>

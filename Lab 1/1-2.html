@@ -1,23 +1,125 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pseudocode - Workshop 5</title>
+    <title>Pseudocode Calculator - Workshop 5</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #333;
+            padding-bottom: 8px;
+        }
+        .two-col {
+            display: flex;
+            gap: 20px;
+        }
+        .pseudocode-side, .calc-side {
+            flex: 1;
+        }
+        pre {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            margin-top: 12px;
+            padding: 10px 24px;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #555;
+        }
+        .result {
+            margin-top: 12px;
+            padding: 10px;
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 15px;
+            min-height: 20px;
+        }
+        @media (max-width: 600px) {
+            .two-col {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h2>1. Pseudocode คำนวณพื้นที่วงกลม</h2>
-    <pre>
+    <h1>Pseudocode Calculator</h1>
+
+    <!-- 1. คำนวณพื้นที่วงกลม -->
+    <div class="card">
+        <h2>1. คำนวณพื้นที่วงกลม</h2>
+        <div class="two-col">
+            <div class="pseudocode-side">
+                <h3>Pseudocode</h3>
+                <pre>
 BEGIN
     DISPLAY "Enter radius: "
     INPUT radius
     SET area = π × radius × radius
     DISPLAY "Area of circle = ", area
-END
-    </pre>
+END</pre>
+            </div>
+            <div class="calc-side">
+                <h3>Calculator</h3>
+                <label for="radius">Enter radius:</label>
+                <input type="number" id="radius" step="any" placeholder="เช่น 5">
+                <button onclick="calcCircle()">คำนวณ</button>
+                <div class="result" id="circleResult">—</div>
+            </div>
+        </div>
+    </div>
 
-    <h2>2. Pseudocode คำนวณเกรด</h2>
-    <pre>
+    <!-- 2. คำนวณเกรด -->
+    <div class="card">
+        <h2>2. คำนวณเกรด</h2>
+        <div class="two-col">
+            <div class="pseudocode-side">
+                <h3>Pseudocode</h3>
+                <pre>
 BEGIN
     DISPLAY "Enter score (0-100): "
     INPUT score
@@ -33,11 +135,25 @@ BEGIN
         SET grade = "F"
     END IF
     DISPLAY "Grade = ", grade
-END
-    </pre>
+END</pre>
+            </div>
+            <div class="calc-side">
+                <h3>Calculator</h3>
+                <label for="score">Enter score (0-100):</label>
+                <input type="number" id="score" min="0" max="100" step="any" placeholder="เช่น 75">
+                <button onclick="calcGrade()">คำนวณ</button>
+                <div class="result" id="gradeResult">—</div>
+            </div>
+        </div>
+    </div>
 
-    <h2>3. Pseudocode หาค่าสูงสุดใน 3 จำนวน</h2>
-    <pre>
+    <!-- 3. หาค่าสูงสุดใน 3 จำนวน -->
+    <div class="card">
+        <h2>3. หาค่าสูงสุดใน 3 จำนวน</h2>
+        <div class="two-col">
+            <div class="pseudocode-side">
+                <h3>Pseudocode</h3>
+                <pre>
 BEGIN
     DISPLAY "Enter 3 numbers: "
     INPUT num1, num2, num3
@@ -49,7 +165,70 @@ BEGIN
         SET max = num3
     END IF
     DISPLAY "Maximum = ", max
-END
-    </pre>
+END</pre>
+            </div>
+            <div class="calc-side">
+                <h3>Calculator</h3>
+                <label for="num1">Number 1:</label>
+                <input type="number" id="num1" step="any" placeholder="เช่น 10">
+                <label for="num2">Number 2:</label>
+                <input type="number" id="num2" step="any" placeholder="เช่น 25">
+                <label for="num3">Number 3:</label>
+                <input type="number" id="num3" step="any" placeholder="เช่น 7">
+                <button onclick="calcMax()">คำนวณ</button>
+                <div class="result" id="maxResult">—</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calcCircle() {
+            const radius = parseFloat(document.getElementById('radius').value);
+            if (isNaN(radius)) {
+                document.getElementById('circleResult').textContent = '⚠ กรุณากรอกค่า radius';
+                return;
+            }
+            const area = Math.PI * radius * radius;
+            document.getElementById('circleResult').textContent =
+                'Area of circle = ' + area.toFixed(4) + ' (radius = ' + radius + ')';
+        }
+
+        function calcGrade() {
+            const score = parseFloat(document.getElementById('score').value);
+            if (isNaN(score)) {
+                document.getElementById('gradeResult').textContent = '⚠ กรุณากรอกคะแนน';
+                return;
+            }
+
+            if (score < 0 || score > 100) {
+                document.getElementById('gradeResult').textContent = '⚠ กรุณากรอกคะแนนในช่วง 0-100';
+                return;
+            }
+
+            let grade;
+            if (score >= 80 && score <= 100) grade = 'A';
+            else if (score >= 70 && score < 80) grade = 'B';
+            else if (score >= 60 && score < 70) grade = 'C';
+            else if (score >= 50 && score < 60) grade = 'D';
+            else grade = 'F';
+            document.getElementById('gradeResult').textContent =
+                'Grade = ' + grade + ' (score = ' + score + ')';
+        }
+
+        function calcMax() {
+            const num1 = parseFloat(document.getElementById('num1').value);
+            const num2 = parseFloat(document.getElementById('num2').value);
+            const num3 = parseFloat(document.getElementById('num3').value);
+            if (isNaN(num1) || isNaN(num2) || isNaN(num3)) {
+                document.getElementById('maxResult').textContent = '⚠ กรุณากรอกตัวเลขให้ครบ 3 ช่อง';
+                return;
+            }
+            let max = num1;
+            if (num2 > max) max = num2;
+            if (num3 > max) max = num3;
+            document.getElementById('maxResult').textContent =
+                'Maximum = ' + max + ' (จาก ' + num1 + ', ' + num2 + ', ' + num3 + ')';
+        }
+    </script>
 </body>
 </html>

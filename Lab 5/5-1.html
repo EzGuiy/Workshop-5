@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณราคาสินค้า</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e65100, #f57c00, #ff9800);
+            color: white;
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header p { font-size: 0.88rem; opacity: 0.85; margin-top: 4px; }
+
+        .container {
+            max-width: 650px;
+            margin: 24px auto;
+            padding: 0 16px 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #eee;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #e65100;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #fff3e0;
+        }
+
+        /* Product list */
+        .product-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #fffaf5;
+            border: 1px solid #ffe0b2;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .product-item:hover {
+            background: #fff3e0;
+            border-color: #ffb74d;
+        }
+
+        .product-item.selected {
+            background: #fff3e0;
+            border-color: #f57c00;
+            box-shadow: 0 0 0 2px rgba(245, 124, 0, 0.15);
+        }
+
+        .product-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #e65100;
+            cursor: pointer;
+        }
+
+        .product-item .item-emoji {
+            font-size: 1.5rem;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .product-item .item-name {
+            flex: 1;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .product-item .item-price {
+            font-weight: 700;
+            color: #e65100;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        /* Select all */
+        .select-all-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #666;
+            transition: background 0.2s;
+        }
+
+        .select-all-row:hover { background: #eee; }
+
+        .select-all-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: #e65100;
+            cursor: pointer;
+        }
+
+        /* Button */
+        .btn-calc {
+            width: 100%;
+            padding: 12px;
+            background: #e65100;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-calc:hover { background: #bf360c; }
+
+        /* Result section */
+        .result-section {
+            display: none;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .result-row:last-child { border-bottom: none; }
+
+        .result-row .label { color: #666; }
+        .result-row .value { font-weight: 600; color: #333; }
+
+        .result-row.discount .value { color: #27ae60; }
+
+        .result-row.total {
+            border-top: 2px solid #e65100;
+            border-bottom: none;
+            margin-top: 8px;
+            padding-top: 14px;
+        }
+
+        .result-row.total .label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .result-row.total .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e65100;
+        }
+
+        /* Discount badge */
+        .discount-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .discount-badge.green {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .discount-badge.gold {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .discount-badge.none {
+            background: #f0f0f0;
+            color: #888;
+        }
+
+        /* Discount info */
+        .discount-info {
+            background: #fff8e1;
+            border: 1px solid #ffecb3;
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 14px;
+        }
+
+        .discount-info h4 {
+            color: #f57c00;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .discount-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .discount-info ul li {
+            padding: 3px 0;
+        }
+
+        .discount-info ul li::before {
+            content: "•";
+            color: #f57c00;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        /* Selected items list */
+        .selected-item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .selected-item-row .name { display: flex; align-items: center; gap: 6px; }
+
+        .error-msg {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: #f8d7da;
+            color: #721c24;
+            display: none;
+        }
+
+        .error-msg.show { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🛒 ระบบคำนวณราคาสินค้า</h1>
+        <p>เลือกสินค้าด้วย Checkbox แล้วคำนวณราคารวม + ส่วนลด</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Product List -->
+        <div class="card">
+            <h2>📦 รายการสินค้า</h2>
+
+            <div class="discount-info">
+                <h4>🏷️ เงื่อนไขส่วนลด</h4>
+                <ul>
+                    <li>ราคารวมมากกว่า 500 บาท → <strong>ลด 10%</strong></li>
+                    <li>ราคารวมมากกว่า 1,000 บาท → <strong>ลด 15%</strong></li>
+                </ul>
+            </div>
+
+            <label class="select-all-row" onclick="event.stopPropagation()">
+                <input type="checkbox" id="selectAll" onchange="toggleAll()">
+                <span>เลือกทั้งหมด</span>
+            </label>
+
+            <div id="productList">
+                <!-- rendered by JS -->
+            </div>
+
+            <button class="btn-calc" onclick="calculate()">💰 คำนวณราคารวม</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+
+        <!-- Result -->
+        <div class="result-section" id="resultSection">
+            <div class="card">
+                <h2>🧾 สรุปการคำนวณ</h2>
+                <div id="discountBadge"></div>
+                <div id="selectedList"></div>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== ข้อมูลสินค้า (Array/Object) =====
+        const products = [
+            { id: 1, name: "เสื้อยืดคอกลม", price: 250, emoji: "👕" },
+            { id: 2, name: "กางเกงยีนส์", price: 590, emoji: "👖" },
+            { id: 3, name: "รองเท้าผ้าใบ", price: 890, emoji: "👟" },
+            { id: 4, name: "กระเป๋าสะพาย", price: 450, emoji: "👜" },
+            { id: 5, name: "หมวกแก๊ป", price: 199, emoji: "🧢" },
+            { id: 6, name: "แว่นกันแดด", price: 350, emoji: "🕶️" },
+            { id: 7, name: "นาฬิกาข้อมือ", price: 1200, emoji: "⌚" },
+            { id: 8, name: "เข็มขัดหนัง", price: 280, emoji: "🪢" }
+        ];
+
+        function formatNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // ===== Render สินค้า =====
+        function renderProducts() {
+            const container = document.getElementById("productList");
+            container.innerHTML = products.map(p =>
+                '<label class="product-item" id="item' + p.id + '" onclick="updateItemStyle(' + p.id + ')">' +
+                    '<input type="checkbox" id="chk' + p.id + '" value="' + p.id + '" onchange="updateSelectAll()">' +
+                    '<span class="item-emoji">' + p.emoji + '</span>' +
+                    '<span class="item-name">' + p.name + '</span>' +
+                    '<span class="item-price">' + formatNumber(p.price) + ' บาท</span>' +
+                '</label>'
+            ).join("");
+        }
+
+        // ===== Checkbox Logic =====
+        function updateItemStyle(id) {
+            setTimeout(() => {
+                const chk = document.getElementById("chk" + id);
+                const item = document.getElementById("item" + id);
+                item.classList.toggle("selected", chk.checked);
+            }, 10);
+        }
+
+        function toggleAll() {
+            const selectAll = document.getElementById("selectAll").checked;
+            products.forEach(p => {
+                document.getElementById("chk" + p.id).checked = selectAll;
+                document.getElementById("item" + p.id).classList.toggle("selected", selectAll);
+            });
+        }
+
+        function updateSelectAll() {
+            const allChecked = products.every(p => document.getElementById("chk" + p.id).checked);
+            document.getElementById("selectAll").checked = allChecked;
+
+            // Update styles
+            products.forEach(p => {
+                const chk = document.getElementById("chk" + p.id);
+                document.getElementById("item" + p.id).classList.toggle("selected", chk.checked);
+            });
+        }
+
+        // ===== คำนวณราคา =====
+        function calculate() {
+            // หาสินค้าที่เลือก
+            const selectedProducts = products.filter(p =>
+                document.getElementById("chk" + p.id).checked
+            );
+
+            const errorEl = document.getElementById("errorMsg");
+
+            if (selectedProducts.length === 0) {
+                errorEl.textContent = "⚠️ กรุณาเลือกสินค้าอย่างน้อย 1 รายการ";
+                errorEl.classList.add("show");
+                document.getElementById("resultSection").style.display = "none";
+                return;
+            }
+
+            errorEl.classList.remove("show");
+
+            // คำนวณราคารวม
+            let subtotal = 0;
+            selectedProducts.forEach(p => {
+                subtotal += p.price;
+            });
+
+            // เงื่อนไขส่วนลด (if-else)
+            let discountPercent = 0;
+            let discountLabel = "";
+            let badgeClass = "none";
+
+            if (subtotal > 1000) {
+                discountPercent = 15;
+                discountLabel = "ลด 15% (ราคารวมมากกว่า 1,000 บาท)";
+                badgeClass = "green";
+            } else if (subtotal > 500) {
+                discountPercent = 10;
+                discountLabel = "ลด 10% (ราคารวมมากกว่า 500 บาท)";
+                badgeClass = "gold";
+            } else {
+                discountLabel = "ไม่ได้รับส่วนลด (ราคารวมไม่เกิน 500 บาท)";
+                badgeClass = "none";
+            }
+
+            const discountAmount = subtotal * (discountPercent / 100);
+            const total = subtotal - discountAmount;
+
+            // แสดง badge ส่วนลด
+            document.getElementById("discountBadge").innerHTML =
+                '<span class="discount-badge ' + badgeClass + '">' +
+                (discountPercent > 0 ? '🏷️ ส่วนลด ' + discountPercent + '%' : '— ไม่มีส่วนลด') +
+                '</span>';
+
+            // แสดงรายการที่เลือก
+            let listHtml = "";
+            selectedProducts.forEach(p => {
+                listHtml += '<div class="selected-item-row">' +
+                    '<span class="name">' + p.emoji + ' ' + p.name + '</span>' +
+                    '<span>' + formatNumber(p.price) + ' บาท</span>' +
+                    '</div>';
+            });
+            document.getElementById("selectedList").innerHTML = listHtml;
+
+            // แสดงสรุป
+            let resultHtml =
+                '<div class="result-row"><span class="label">จำนวนสินค้าที่เลือก</span><span class="value">' + selectedProducts.length + ' รายการ</span></div>' +
+                '<div class="result-row"><span class="label">ราคารวมก่อนส่วนลด</span><span class="value">' + formatNumber(subtotal) + ' บาท</span></div>';
+
+            if (discountPercent > 0) {
+                resultHtml += '<div class="result-row discount"><span class="label">' + discountLabel + '</span><span class="value">-' + formatNumber(discountAmount) + ' บาท</span></div>';
+            } else {
+                resultHtml += '<div class="result-row"><span class="label">' + discountLabel + '</span><span class="value">-</span></div>';
+            }
+
+            resultHtml += '<div class="result-row total"><span class="label">ราคาสุทธิ</span><span class="value">' + formatNumber(total) + ' บาท</span></div>';
+
+            document.getElementById("resultContent").innerHTML = resultHtml;
+
+            // Show
+            document.getElementById("resultSection").style.display = "block";
+            document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // Init
+        renderProducts();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแปลงหน่วย</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4a148c, #7b1fa2, #ab47bc);
+            color: white;
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header p { font-size: 0.88rem; opacity: 0.85; margin-top: 4px; }
+
+        .container {
+            max-width: 580px;
+            margin: 24px auto;
+            padding: 0 16px 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #eee;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #7b1fa2;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f3e5f5;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+            color: #444;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: 'Sarabun', sans-serif;
+            background: white;
+            color: #333;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #7b1fa2;
+            box-shadow: 0 0 0 2px rgba(123, 31, 162, 0.12);
+        }
+
+        .form-group input.input-error {
+            border-color: #dc3545;
+        }
+
+        .error-msg {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-msg.show { display: block; }
+
+        /* Conversion info */
+        .conversion-info {
+            background: #f3e5f5;
+            border: 1px solid #e1bee7;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .conversion-info h4 {
+            color: #7b1fa2;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .conversion-info table {
+            width: 100%;
+        }
+
+        .conversion-info table td {
+            padding: 4px 0;
+        }
+
+        .conversion-info table td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Button */
+        .btn-calc {
+            width: 100%;
+            padding: 12px;
+            background: #7b1fa2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-calc:hover { background: #4a148c; }
+
+        .btn-reset {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: #888;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Sarabun', sans-serif;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover { background: #f8f8f8; color: #555; }
+
+        /* Result */
+        .result-section { display: none; }
+
+        .result-box {
+            text-align: center;
+            padding: 24px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+            margin-bottom: 16px;
+        }
+
+        .result-box .from-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .result-box .arrow {
+            font-size: 1.5rem;
+            margin: 8px 0;
+            color: #7b1fa2;
+        }
+
+        .result-box .to-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4a148c;
+        }
+
+        .result-box .to-value span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #7b1fa2;
+        }
+
+        /* Formula */
+        .formula-box {
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .formula-box .formula-title {
+            font-weight: 600;
+            color: #7b1fa2;
+            margin-bottom: 6px;
+        }
+
+        .formula-box code {
+            background: #f3e5f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.88rem;
+            color: #4a148c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🔄 ระบบแปลงหน่วย</h1>
+        <p>แปลงหน่วยด้วย switch-case</p>
+    </div>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>📐 เลือกประเภทและกรอกค่า</h2>
+
+            <div class="conversion-info">
+                <h4>📌 ประเภทการแปลงที่รองรับ</h4>
+                <table>
+                    <tr><td>⚖️ กิโลกรัม → ปอนด์</td><td>× 2.20462</td></tr>
+                    <tr><td>🌡️ เซลเซียส → ฟาเรนไฮต์</td><td>(°C × 9/5) + 32</td></tr>
+                    <tr><td>🛣️ กิโลเมตร → ไมล์</td><td>× 0.621371</td></tr>
+                </table>
+            </div>
+
+            <div class="form-group">
+                <label>ประเภทการแปลง</label>
+                <select id="conversionType" onchange="updateLabels()">
+                    <option value="kg_to_lb">⚖️ กิโลกรัม → ปอนด์</option>
+                    <option value="c_to_f">🌡️ เซลเซียส → ฟาเรนไฮต์</option>
+                    <option value="km_to_mi">🛣️ กิโลเมตร → ไมล์</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label id="inputLabel">ค่าที่ต้องการแปลง (กิโลกรัม)</label>
+                <input type="number" id="inputValue" placeholder="เช่น 75" step="any">
+                <div class="error-msg" id="errValue"></div>
+            </div>
+
+            <button class="btn-calc" onclick="convert()">🔄 แปลงหน่วย</button>
+            <button class="btn-reset" onclick="resetAll()">ล้างข้อมูล</button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-section" id="resultSection">
+            <div class="card">
+                <h2>✅ ผลการแปลง</h2>
+                <div class="result-box" id="resultBox"></div>
+                <div class="formula-box" id="formulaBox"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ข้อมูลแต่ละประเภท
+        const conversionData = {
+            kg_to_lb: {
+                fromUnit: "กิโลกรัม",
+                toUnit: "ปอนด์",
+                fromSymbol: "kg",
+                toSymbol: "lb",
+                label: "ค่าที่ต้องการแปลง (กิโลกรัม)",
+                placeholder: "เช่น 75",
+                icon: "⚖️"
+            },
+            c_to_f: {
+                fromUnit: "เซลเซียส",
+                toUnit: "ฟาเรนไฮต์",
+                fromSymbol: "°C",
+                toSymbol: "°F",
+                label: "ค่าที่ต้องการแปลง (เซลเซียส)",
+                placeholder: "เช่น 37",
+                icon: "🌡️"
+            },
+            km_to_mi: {
+                fromUnit: "กิโลเมตร",
+                toUnit: "ไมล์",
+                fromSymbol: "km",
+                toSymbol: "mi",
+                label: "ค่าที่ต้องการแปลง (กิโลเมตร)",
+                placeholder: "เช่น 100",
+                icon: "🛣️"
+            }
+        };
+
+        function updateLabels() {
+            const type = document.getElementById("conversionType").value;
+            const data = conversionData[type];
+            document.getElementById("inputLabel").textContent = data.label;
+            document.getElementById("inputValue").placeholder = data.placeholder;
+            document.getElementById("inputValue").value = "";
+            document.getElementById("resultSection").style.display = "none";
+            document.getElementById("errValue").classList.remove("show");
+            document.getElementById("inputValue").classList.remove("input-error");
+        }
+
+        function formatNumber(num) {
+            return parseFloat(num.toFixed(4)).toString();
+        }
+
+        function convert() {
+            // Clear errors
+            document.getElementById("errValue").classList.remove("show");
+            document.getElementById("inputValue").classList.remove("input-error");
+
+            const inputStr = document.getElementById("inputValue").value.trim();
+            const inputVal = parseFloat(inputStr);
+
+            if (inputStr === "" || isNaN(inputVal)) {
+                document.getElementById("inputValue").classList.add("input-error");
+                const errEl = document.getElementById("errValue");
+                errEl.textContent = "กรุณากรอกค่าตัวเลขที่ถูกต้อง";
+                errEl.classList.add("show");
+                return;
+            }
+
+            const type = document.getElementById("conversionType").value;
+            const data = conversionData[type];
+            let result;
+            let formulaText;
+
+            // ===== ใช้ switch-case ในการเลือกสูตร =====
+            switch (type) {
+                case "kg_to_lb":
+                    result = inputVal * 2.20462;
+                    formulaText = inputVal + " kg × 2.20462 = " + formatNumber(result) + " lb";
+                    break;
+
+                case "c_to_f":
+                    result = (inputVal * 9 / 5) + 32;
+                    formulaText = "(" + inputVal + " × 9/5) + 32 = " + formatNumber(result) + " °F";
+                    break;
+
+                case "km_to_mi":
+                    result = inputVal * 0.621371;
+                    formulaText = inputVal + " km × 0.621371 = " + formatNumber(result) + " mi";
+                    break;
+
+                default:
+                    alert("ไม่พบประเภทการแปลง");
+                    return;
+            }
+
+            // แสดงผลลัพธ์
+            document.getElementById("resultBox").innerHTML =
+                '<div class="from-value">' + data.icon + ' ' + inputVal + ' ' + data.fromUnit + '</div>' +
+                '<div class="arrow">⬇️</div>' +
+                '<div class="to-value">' + formatNumber(result) + ' <span>' + data.toUnit + '</span></div>';
+
+            document.getElementById("formulaBox").innerHTML =
+                '<div class="formula-title">📝 สูตรที่ใช้ (switch-case)</div>' +
+                '<p><code>' + formulaText + '</code></p>';
+
+            document.getElementById("resultSection").style.display = "block";
+            document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function resetAll() {
+            document.getElementById("inputValue").value = "";
+            document.getElementById("conversionType").value = "kg_to_lb";
+            document.getElementById("resultSection").style.display = "none";
+            updateLabels();
+        }
+    </script>
+
+</body>
+</html>

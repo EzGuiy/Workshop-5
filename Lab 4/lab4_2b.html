@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตะกร้าสินค้า</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #6c3483, #8e44ad, #a569bd);
+            color: white;
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header p { font-size: 0.88rem; opacity: 0.8; margin-top: 2px; }
+
+        /* Container */
+        .container {
+            max-width: 650px;
+            margin: 24px auto;
+            padding: 0 16px 40px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #eee;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #6c3483;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0e6f6;
+        }
+
+        /* Cart items */
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #faf7fc;
+            border: 1px solid #f0e6f6;
+            transition: background 0.2s;
+        }
+
+        .cart-item:hover {
+            background: #f3ecf8;
+        }
+
+        .cart-item .item-emoji {
+            font-size: 2rem;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        .cart-item .item-details {
+            flex: 1;
+        }
+
+        .cart-item .item-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .cart-item .item-price-each {
+            font-size: 0.82rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .cart-item .item-subtotal {
+            font-weight: 700;
+            color: #6c3483;
+            font-size: 1.05rem;
+            white-space: nowrap;
+        }
+
+        /* Qty controls in cart */
+        .cart-qty {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .cart-qty-btn {
+            width: 26px;
+            height: 26px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            font-family: 'Sarabun', sans-serif;
+            color: #555;
+        }
+
+        .cart-qty-btn:hover {
+            background: #f0e6f6;
+            border-color: #a569bd;
+        }
+
+        .cart-qty-num {
+            min-width: 28px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px;
+            transition: transform 0.15s;
+        }
+
+        .btn-remove:hover {
+            transform: scale(1.2);
+        }
+
+        /* Summary */
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .summary-row.total {
+            border-top: 2px solid #6c3483;
+            margin-top: 8px;
+            padding-top: 14px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #6c3483;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-primary { background: #8e44ad; color: white; }
+
+        .btn-link {
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            color: #8e44ad;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .btn-link:hover { opacity: 0.7; }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+
+        /* Status */
+        .status-msg {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .status-msg.show {
+            display: block;
+            background: #e8daef;
+            color: #6c3483;
+            border: 1px solid #d2b4de;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Storage info badge */
+        .storage-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #f3ecf8;
+            color: #8e44ad;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .storage-badge .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #8e44ad;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        @media (max-width: 480px) {
+            .btn-group { grid-template-columns: 1fr; }
+            .cart-item { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🛒 ตะกร้าสินค้า</h1>
+        <p>ข้อมูลจาก sessionStorage — หายเมื่อปิด tab</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Cart Items -->
+        <div class="card">
+            <h2>📦 รายการสินค้าในตะกร้า</h2>
+            <span class="storage-badge"><span class="pulse"></span> sessionStorage</span>
+            <div id="cartItems">
+                <!-- rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="card" id="summaryCard" style="display:none;">
+            <h2>💰 สรุปราคา</h2>
+            <div id="summaryContent"></div>
+        </div>
+
+        <!-- Actions -->
+        <div id="actionButtons" style="display:none;">
+            <div class="btn-group">
+                <button class="btn btn-danger" onclick="clearCart()">🗑️ ล้างตะกร้าทั้งหมด</button>
+                <a href="4-2.html" class="btn btn-primary">🛍️ เลือกสินค้าเพิ่ม</a>
+            </div>
+            <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+        <a href="4-2.html" class="btn-link">← กลับไปหน้าเลือกสินค้า</a>
+    </div>
+
+    <script>
+        function formatNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function getCart() {
+            const data = sessionStorage.getItem("shoppingCart");
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveCart(cart) {
+            sessionStorage.setItem("shoppingCart", JSON.stringify(cart));
+        }
+
+        function renderCart() {
+            const cart = getCart();
+            const container = document.getElementById("cartItems");
+            const summaryCard = document.getElementById("summaryCard");
+            const actionBtns = document.getElementById("actionButtons");
+
+            if (cart.length === 0) {
+                container.innerHTML =
+                    '<div class="empty-state">' +
+                        '<div class="empty-icon">🛒</div>' +
+                        '<p><strong>ตะกร้าว่างเปล่า</strong></p>' +
+                        '<p style="font-size:0.88rem;">ไปเลือกสินค้าได้ที่ <a href="4-2.html" style="color:#8e44ad;">หน้าสินค้า</a></p>' +
+                    '</div>';
+                summaryCard.style.display = "none";
+                actionBtns.style.display = "none";
+                return;
+            }
+
+            // Render items
+            container.innerHTML = cart.map((item, index) =>
+                '<div class="cart-item">' +
+                    '<div class="item-emoji">' + item.emoji + '</div>' +
+                    '<div class="item-details">' +
+                        '<div class="item-name">' + item.name + '</div>' +
+                        '<div class="item-price-each">' + formatNumber(item.price) + ' บาท/ชิ้น</div>' +
+                        '<div class="cart-qty">' +
+                            '<button class="cart-qty-btn" onclick="updateQty(' + index + ', -1)">−</button>' +
+                            '<span class="cart-qty-num">' + item.qty + '</span>' +
+                            '<button class="cart-qty-btn" onclick="updateQty(' + index + ', 1)">+</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="item-subtotal">' + formatNumber(item.price * item.qty) + '</div>' +
+                    '<button class="btn-remove" onclick="removeItem(' + index + ')" title="ลบ">✕</button>' +
+                '</div>'
+            ).join("");
+
+            // Summary
+            const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+            const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+
+            let summaryHtml =
+                '<div class="summary-row"><span>จำนวนรายการ</span><span>' + cart.length + ' รายการ (' + totalItems + ' ชิ้น)</span></div>' +
+                '<div class="summary-row"><span>ราคารวมสินค้า</span><span>' + formatNumber(subtotal) + ' บาท</span></div>' +
+                '<div class="summary-row total"><span>ยอดรวมทั้งสิ้น</span><span>' + formatNumber(subtotal) + ' บาท</span></div>';
+
+            document.getElementById("summaryContent").innerHTML = summaryHtml;
+            summaryCard.style.display = "block";
+            actionBtns.style.display = "block";
+        }
+
+        function updateQty(index, delta) {
+            let cart = getCart();
+            if (!cart[index]) return;
+
+            cart[index].qty = Math.max(1, cart[index].qty + delta);
+            saveCart(cart);
+            renderCart();
+        }
+
+        function removeItem(index) {
+            let cart = getCart();
+            const name = cart[index].name;
+            cart.splice(index, 1);
+            saveCart(cart);
+            renderCart();
+            showStatus('ลบ "' + name + '" ออกจากตะกร้าแล้ว');
+        }
+
+        function clearCart() {
+            if (confirm("คุณต้องการล้างตะกร้าทั้งหมดใช่หรือไม่?")) {
+                sessionStorage.removeItem("shoppingCart");
+                renderCart();
+                showStatus("🗑️ ล้างตะกร้าเรียบร้อยแล้ว");
+            }
+        }
+
+        function showStatus(msg) {
+            const el = document.getElementById("statusMsg");
+            el.textContent = msg;
+            el.className = "status-msg show";
+            setTimeout(() => { el.className = "status-msg"; }, 3000);
+        }
+
+        // Init
+        renderCart();
+    </script>
+
+</body>
+</html>
