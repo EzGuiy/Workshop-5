@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คำนวณค่าไฟฟ้า</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32, #43a047);
+            color: white;
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 650px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            color: #2e7d32;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8ede8;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+            color: #444;
+        }
+
+        .form-group label span {
+            font-weight: 400;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: 'Sarabun', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.12);
+        }
+
+        .form-group input.input-error {
+            border-color: #dc3545;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .unit-info {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            color: #2e7d32;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .unit-info strong {
+            font-size: 1.05rem;
+        }
+
+        /* Rate table info */
+        .rate-info {
+            background: #fffde7;
+            border: 1px solid #fff9c4;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .rate-info h4 {
+            font-size: 0.9rem;
+            color: #f57f17;
+            margin-bottom: 6px;
+        }
+
+        .rate-info table {
+            width: 100%;
+            font-size: 0.85rem;
+        }
+
+        .rate-info table td {
+            padding: 3px 0;
+        }
+
+        .rate-info table td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Error message */
+        .error-msg {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        /* Button */
+        .btn-calc {
+            width: 100%;
+            padding: 12px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-calc:hover {
+            background: #1b5e20;
+        }
+
+        .btn-reset {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: #888;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Sarabun', sans-serif;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #f8f8f8;
+            color: #555;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+        }
+
+        /* Breakdown table */
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .breakdown-table tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        .breakdown-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-table td {
+            padding: 11px 4px;
+            font-size: 0.95rem;
+        }
+
+        .breakdown-table td:first-child {
+            color: #555;
+        }
+
+        .breakdown-table td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .breakdown-table tr.sub-item td:first-child {
+            padding-left: 20px;
+            font-size: 0.88rem;
+            color: #888;
+        }
+
+        .breakdown-table tr.sub-item td:last-child {
+            font-weight: 400;
+            color: #666;
+            font-size: 0.88rem;
+        }
+
+        .breakdown-table tr.separator td {
+            padding: 0;
+            border-bottom: 2px solid #2e7d32;
+        }
+
+        .breakdown-table tr.total-row td {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #2e7d32;
+            padding-top: 14px;
+        }
+
+        /* Total highlight box */
+        .total-box {
+            background: #2e7d32;
+            color: white;
+            border-radius: 8px;
+            padding: 18px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .total-box .label {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-bottom: 4px;
+        }
+
+        .total-box .amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .total-box .amount span {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>⚡ คำนวณค่าไฟฟ้า</h1>
+        <p>คำนวณตามอัตราก้าวหน้า พร้อมค่า Ft และภาษี</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Input Form -->
+        <div class="card">
+            <h2>📝 กรอกข้อมูล</h2>
+
+            <div class="rate-info">
+                <h4>📌 อัตราค่าไฟฟ้าก้าวหน้า</h4>
+                <table>
+                    <tr><td>0 – 150 หน่วย</td><td>3.25 บาท/หน่วย</td></tr>
+                    <tr><td>151 – 400 หน่วย</td><td>4.22 บาท/หน่วย</td></tr>
+                    <tr><td>401+ หน่วย</td><td>4.42 บาท/หน่วย</td></tr>
+                </table>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>เลขมิเตอร์ก่อนหน้า <span>(หน่วย)</span></label>
+                    <input type="number" id="prevUnit" placeholder="เช่น 5000" min="0" oninput="updateUsedUnit()">
+                    <div class="error-msg" id="errPrev"></div>
+                </div>
+                <div class="form-group">
+                    <label>เลขมิเตอร์ปัจจุบัน <span>(หน่วย)</span></label>
+                    <input type="number" id="currentUnit" placeholder="เช่น 5350" min="0" oninput="updateUsedUnit()">
+                    <div class="error-msg" id="errCurrent"></div>
+                </div>
+            </div>
+
+            <div class="unit-info" id="unitInfo">
+                หน่วยที่ใช้: <strong id="usedUnitValue">0</strong> หน่วย
+            </div>
+
+            <div class="form-group">
+                <label>ค่า Ft <span>(บาท/หน่วย, ปกติ 0.5–1.0)</span></label>
+                <input type="number" id="ftRate" value="0.65" step="0.01" min="0">
+                <div class="error-msg" id="errFt"></div>
+            </div>
+
+            <button class="btn-calc" onclick="calculateElectricity()">คำนวณค่าไฟฟ้า</button>
+            <button class="btn-reset" onclick="resetAll()">ล้างข้อมูล</button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-section" id="resultSection">
+            <div class="card">
+                <h2>📊 รายละเอียดการคำนวณ</h2>
+
+                <table class="breakdown-table" id="breakdownTable">
+                </table>
+
+                <div class="total-box" id="totalBox">
+                    <div class="label">รวมค่าไฟฟ้าทั้งสิ้น</div>
+                    <div class="amount" id="totalAmount">0.00 <span>บาท</span></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function formatNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function clearErrors() {
+            document.querySelectorAll(".error-msg").forEach(el => {
+                el.classList.remove("show");
+                el.textContent = "";
+            });
+            document.querySelectorAll("input").forEach(el => {
+                el.classList.remove("input-error");
+            });
+        }
+
+        function showError(inputId, errorId, message) {
+            document.getElementById(inputId).classList.add("input-error");
+            const errEl = document.getElementById(errorId);
+            errEl.textContent = message;
+            errEl.classList.add("show");
+        }
+
+        // แสดงหน่วยที่ใช้แบบ realtime
+        function updateUsedUnit() {
+            const prev = parseFloat(document.getElementById("prevUnit").value) || 0;
+            const curr = parseFloat(document.getElementById("currentUnit").value) || 0;
+            const infoEl = document.getElementById("unitInfo");
+            const valueEl = document.getElementById("usedUnitValue");
+
+            if (curr > 0 || prev > 0) {
+                const used = curr - prev;
+                valueEl.textContent = Math.max(0, used);
+                infoEl.style.display = "block";
+            } else {
+                infoEl.style.display = "none";
+            }
+        }
+
+        function calculateElectricity() {
+            clearErrors();
+            let hasError = false;
+
+            const prevInput = document.getElementById("prevUnit").value.trim();
+            const currInput = document.getElementById("currentUnit").value.trim();
+            const ftInput = document.getElementById("ftRate").value.trim();
+
+            const prevUnit = parseFloat(prevInput);
+            const currentUnit = parseFloat(currInput);
+            const ftRate = parseFloat(ftInput);
+
+            // Validation
+            if (prevInput === "" || isNaN(prevUnit) || prevUnit < 0) {
+                showError("prevUnit", "errPrev", "กรุณากรอกเลขมิเตอร์ก่อนหน้า");
+                hasError = true;
+            }
+
+            if (currInput === "" || isNaN(currentUnit) || currentUnit < 0) {
+                showError("currentUnit", "errCurrent", "กรุณากรอกเลขมิเตอร์ปัจจุบัน");
+                hasError = true;
+            } else if (!isNaN(prevUnit) && currentUnit < prevUnit) {
+                showError("currentUnit", "errCurrent", "เลขมิเตอร์ปัจจุบันต้องมากกว่าก่อนหน้า");
+                hasError = true;
+            }
+
+            if (ftInput === "" || isNaN(ftRate) || ftRate < 0) {
+                showError("ftRate", "errFt", "กรุณากรอกค่า Ft ที่ถูกต้อง");
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            const usedUnit = currentUnit - prevUnit;
+
+            if (usedUnit === 0) {
+                showError("currentUnit", "errCurrent", "หน่วยที่ใช้เป็น 0 ไม่สามารถคำนวณได้");
+                return;
+            }
+
+            // คำนวณค่าพลังงานตามอัตราก้าวหน้า
+            let energyCost = 0;
+            let tier1Units = 0, tier2Units = 0, tier3Units = 0;
+            let tier1Cost = 0, tier2Cost = 0, tier3Cost = 0;
+
+            if (usedUnit <= 150) {
+                tier1Units = usedUnit;
+                tier1Cost = tier1Units * 3.25;
+                energyCost = tier1Cost;
+            } else if (usedUnit <= 400) {
+                tier1Units = 150;
+                tier1Cost = tier1Units * 3.25;
+                tier2Units = usedUnit - 150;
+                tier2Cost = tier2Units * 4.22;
+                energyCost = tier1Cost + tier2Cost;
+            } else {
+                tier1Units = 150;
+                tier1Cost = tier1Units * 3.25;
+                tier2Units = 250;
+                tier2Cost = tier2Units * 4.22;
+                tier3Units = usedUnit - 400;
+                tier3Cost = tier3Units * 4.42;
+                energyCost = tier1Cost + tier2Cost + tier3Cost;
+            }
+
+            // คำนวณค่า Ft
+            let ftCost = usedUnit * ftRate;
+
+            // รวมก่อนภาษี
+            let totalBeforeVat = energyCost + ftCost;
+
+            // ภาษี 7%
+            let vat = totalBeforeVat * 0.07;
+
+            // รวมทั้งสิ้น
+            let total = totalBeforeVat + vat;
+
+            // สร้างตารางรายละเอียด
+            let rows = "";
+
+            // หน่วยที่ใช้
+            rows += '<tr><td>⚡ หน่วยที่ใช้</td><td>' + usedUnit + ' หน่วย</td></tr>';
+            rows += '<tr><td colspan="2" style="padding:4px 0;border:none;"></td></tr>';
+
+            // ค่าพลังงานไฟฟ้า
+            rows += '<tr><td><strong>ค่าพลังงานไฟฟ้า</strong></td><td><strong>' + formatNumber(energyCost) + ' บาท</strong></td></tr>';
+
+            // Tier 1
+            if (tier1Units > 0) {
+                rows += '<tr class="sub-item"><td>0–150 หน่วย: ' + tier1Units + ' × 3.25</td><td>' + formatNumber(tier1Cost) + '</td></tr>';
+            }
+            // Tier 2
+            if (tier2Units > 0) {
+                rows += '<tr class="sub-item"><td>151–400 หน่วย: ' + tier2Units + ' × 4.22</td><td>' + formatNumber(tier2Cost) + '</td></tr>';
+            }
+            // Tier 3
+            if (tier3Units > 0) {
+                rows += '<tr class="sub-item"><td>401+ หน่วย: ' + tier3Units + ' × 4.42</td><td>' + formatNumber(tier3Cost) + '</td></tr>';
+            }
+
+            rows += '<tr><td colspan="2" style="padding:4px 0;border:none;"></td></tr>';
+
+            // ค่า Ft
+            rows += '<tr><td>ค่า Ft (' + ftRate + ' บาท/หน่วย × ' + usedUnit + ')</td><td>' + formatNumber(ftCost) + ' บาท</td></tr>';
+
+            // รวมก่อนภาษี
+            rows += '<tr><td><strong>รวมก่อนภาษี</strong></td><td><strong>' + formatNumber(totalBeforeVat) + ' บาท</strong></td></tr>';
+
+            // ภาษี
+            rows += '<tr><td>ภาษีมูลค่าเพิ่ม 7%</td><td>' + formatNumber(vat) + ' บาท</td></tr>';
+
+            // Separator
+            rows += '<tr class="separator"><td colspan="2"></td></tr>';
+
+            // รวมทั้งสิ้น
+            rows += '<tr class="total-row"><td>รวมทั้งสิ้น</td><td>' + formatNumber(total) + ' บาท</td></tr>';
+
+            document.getElementById("breakdownTable").innerHTML = rows;
+            document.getElementById("totalAmount").innerHTML = formatNumber(total) + ' <span>บาท</span>';
+
+            // Show result
+            document.getElementById("resultSection").style.display = "block";
+            document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function resetAll() {
+            document.getElementById("prevUnit").value = "";
+            document.getElementById("currentUnit").value = "";
+            document.getElementById("ftRate").value = "0.65";
+            document.getElementById("unitInfo").style.display = "none";
+            document.getElementById("resultSection").style.display = "none";
+            clearErrors();
+        }
+    </script>
+
+</body>
+</html>
