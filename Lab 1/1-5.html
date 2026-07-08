@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration with LocalStorage</title>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #0f4c81;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #0f4c81;
+        }
+        button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-submit {
+            width: 100%;
+            background: #0f4c81;
+        }
+        .btn-submit:hover {
+            background: #0d3d6b;
+        }
+        .btn-clear {
+            background: #dc3545;
+            margin-top: 15px;
+        }
+        .btn-clear:hover {
+            background: #b02a37;
+        }
+        #userList {
+            margin-top: 30px;
+        }
+        #userList h3 {
+            color: #0f4c81;
+        }
+        #userList ul {
+            list-style: none;
+            padding: 0;
+        }
+        #userList li {
+            background: #f9f9f9;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 4px solid #0f4c81;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registration Form</h1>
+        <form onsubmit="return validateForm()">
+            <label for="name">Name:</label>
+            <input type="text" id="name" placeholder="Enter your name">
+
+            <label for="email">Email:</label>
+            <input type="text" id="email" placeholder="Enter your email">
+
+            <label for="phone">Phone:</label>
+            <input type="text" id="phone" placeholder="Enter your phone number">
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" placeholder="Enter your password">
+
+            <button type="submit" class="btn-submit">Register</button>
+        </form>
+        <button class="btn-clear" onclick="clearStorage()">Clear All Data</button>
+        <div id="userList"></div>
+    </div>
+
+    <script>
+        // ตรวจสอบข้อมูล
+        function validateForm() {
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let password = document.getElementById("password").value;
+            let errors = [];
+
+            if (name === "") errors.push("Please enter your name");
+            if (email === "" || !email.includes("@")) errors.push("Please enter a valid email address");
+            if (phone === "" || phone.length < 9 || isNaN(phone)) errors.push("Please enter a valid 10-digit phone number");
+            if (password.length < 6) errors.push("Password must be at least 6 characters long");
+
+            if (errors.length > 0) {
+                alert(errors.join("\n"));
+                return false;
+            }
+            alert("Registration successful!");
+            // บันทึกข้อมูล
+            saveToLocalStorage({ name, email, phone, password });
+            return true;
+        }
+
+        // บันทึกข้อมูล
+        function saveToLocalStorage(userData) {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            users.push(userData);
+            localStorage.setItem("users", JSON.stringify(users));
+            displayUsers();
+        }
+
+        // แสดงข้อมูล
+        function displayUsers() {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            let html = "<h3>Registered Users</h3><ul>";
+            users.forEach((user, index) => {
+                html += `<li>${index+1}. ${user.name} - ${user.email}</li>`;
+            });
+            html += "</ul>";
+            document.getElementById("userList").innerHTML = html;
+        }
+
+        // ลบข้อมูล
+        function clearStorage() {
+            localStorage.removeItem("users");
+            displayUsers();
+            alert("Data cleared successfully");
+        }
+
+        // โหลดข้อมูลเมื่อเปิดหน้าเว็บ
+        displayUsers();
+    </script>
+</body>
+</html>
